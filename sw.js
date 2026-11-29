@@ -1,4 +1,4 @@
-const CACHE_NAME = "world1-flying-pets-v2";
+const CACHE_NAME = "steal-egg-3d-v3";
 
 self.addEventListener("install", event => {
   self.skipWaiting();
@@ -6,15 +6,8 @@ self.addEventListener("install", event => {
     caches.open(CACHE_NAME).then(cache => cache.addAll([
       "./",
       "./index.html",
-      "./game.js",
-      "./assets/pets/mike-house.png",
-      "./assets/pets/pizza-bunny.png",
-      "./assets/pets/sleepy-cat.png",
-      "./assets/pets/harold.png",
-      "./assets/pets/pomni-jester.png",
-      "./assets/pets/darth-vader.png",
-      "./assets/pets/shock-cat.png"
-    ]))
+      "./game.js"
+    ])).catch(() => {})
   );
 });
 

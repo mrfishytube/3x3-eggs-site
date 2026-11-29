@@ -3,229 +3,177 @@
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1" />
-  <title>3x3 Steal Egg — Wereld 1 Vliegende Pets & Admin</title>
+  <title>3x3 Steal Egg 3D — Wereld 1 & Admin</title>
   <style>
-    :root {
-      --bg: #0b1120;
-      --card: #111827;
-      --card-2: #1e293b;
-      --border: #334155;
-      --accent: #f59e0b;
-      --accent-2: #10b981;
-      --text: #f8fafc;
-      --muted: #94a3b8;
-    }
-    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
-    body {
-      margin: 0;
-      background: radial-gradient(circle at top, #172554, var(--bg) 55%);
-      color: var(--text);
-      min-height: 100vh;
-    }
-    header {
-      display: flex;
-      flex-wrap: wrap;
-      align-items: center;
-      justify-content: space-between;
-      gap: 12px;
-      padding: 14px 18px;
-      background: rgba(15, 23, 42, 0.9);
-      border-bottom: 1px solid var(--border);
-    }
-    .stats {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      font-size: 13px;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; margin: 0; padding: 0; }
+    html, body { width: 100%; height: 100%; overflow: hidden; background: #0f172a; color: #f8fafc; user-select: none; }
+    #gameCanvas { display: block; width: 100vw; height: 100vh; cursor: grab; }
+    #gameCanvas:active { cursor: grabbing; }
+
+    /* Top HUD */
+    #hud {
+      position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+      display: flex; flex-wrap: wrap; justify-content: center; gap: 8px;
+      pointer-events: none; z-index: 20; max-width: 92vw;
     }
     .pill {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      padding: 6px 10px;
-      border-radius: 999px;
-      font-weight: 700;
+      background: rgba(15, 23, 42, 0.88); border: 2px solid #f59e0b;
+      padding: 6px 12px; border-radius: 999px; font-size: 13px; font-weight: 800;
+      box-shadow: 0 4px 12px rgba(0,0,0,0.45); backdrop-filter: blur(6px);
     }
-    .pill strong { color: #fbbf24; }
-    main {
-      display: grid;
-      grid-template-columns: 1fr 340px;
-      gap: 14px;
-      padding: 14px 18px;
-      max-width: 1320px;
-      margin: 0 auto;
+    .pill strong { color: #fde047; }
+
+    /* Leaderboard */
+    #leaderboard {
+      position: fixed; top: 64px; right: 12px; width: 220px;
+      background: rgba(15, 23, 42, 0.88); border: 2px solid #334155;
+      border-radius: 12px; padding: 10px; z-index: 20; backdrop-filter: blur(6px);
+      box-shadow: 0 8px 20px rgba(0,0,0,0.5);
     }
-    @media (max-width: 900px) {
-      main { grid-template-columns: 1fr; }
+    #leaderboard h3 { font-size: 12.5px; color: #fbbf24; margin-bottom: 6px; text-transform: uppercase; letter-spacing: 0.5px; }
+    .lb-row {
+      display: flex; justify-content: space-between; align-items: center;
+      padding: 4px 6px; border-radius: 6px; font-size: 12px; margin-bottom: 3px;
+      background: rgba(30, 41, 59, 0.7);
     }
-    .arena-wrap {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 10px;
+    .lb-row.me { background: rgba(16, 185, 129, 0.35); border: 1px solid #10b981; font-weight: 800; color: #a7f3d0; }
+
+    /* Admin Toggle Pill */
+    #adminToggle {
+      position: fixed; top: 12px; left: 12px; z-index: 30;
+      height: 38px; padding: 0 14px; border-radius: 999px;
+      border: 2px solid #fde68a; background: linear-gradient(180deg, #f59e0b, #b45309);
+      color: #0f172a; font-weight: 900; font-size: 13px; cursor: pointer;
+      box-shadow: 0 4px 14px rgba(0,0,0,0.5);
     }
-    canvas#worldCanvas {
-      width: 100%;
-      height: 440px;
-      border-radius: 10px;
-      background: linear-gradient(180deg, #0f172a 0%, #134e4a 65%, #14532d 100%);
-      border: 1px solid #334155;
-      display: block;
+
+    /* Admin Panel */
+    #adminPanel {
+      position: fixed; top: 58px; left: 12px; width: 295px; max-height: calc(100vh - 74px);
+      overflow-y: auto; z-index: 30;
+      background: rgba(15, 23, 42, 0.94); border: 2px solid #f59e0b;
+      border-radius: 14px; padding: 12px; backdrop-filter: blur(10px);
+      box-shadow: 0 14px 32px rgba(0,0,0,0.65);
+      display: flex; flex-direction: column; gap: 7px;
     }
-    .pet-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
-      gap: 8px;
-    }
-    .pet-card {
-      background: var(--card-2);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 8px;
-      display: flex;
-      flex-direction: column;
-      align-items: center;
-      text-align: center;
-      gap: 5px;
-    }
-    .pet-card img {
-      width: 54px;
-      height: 54px;
-      object-fit: cover;
-      border-radius: 10px;
-      border: 2px solid var(--accent);
-      background: #020617;
-    }
-    .pet-card .name { font-size: 12px; font-weight: 800; }
-    .pet-card .meta { font-size: 10.5px; color: var(--muted); }
-    .pet-card button {
-      width: 100%;
-      padding: 5px 8px;
-      border: 0;
-      border-radius: 6px;
-      background: var(--accent);
-      color: #0f172a;
-      font-weight: 800;
-      font-size: 11px;
-      cursor: pointer;
-    }
-    .admin-box {
-      background: var(--card);
-      border: 2px solid var(--accent);
-      border-radius: 14px;
-      padding: 12px;
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
-      height: fit-content;
-    }
-    .admin-box h2 {
-      margin: 0;
-      font-size: 15px;
-      color: #fbbf24;
-    }
-    label {
-      font-size: 11px;
-      color: var(--muted);
-      font-weight: 700;
-      display: block;
-      margin-bottom: 3px;
-    }
-    select, input {
-      width: 100%;
-      height: 32px;
-      border-radius: 7px;
-      border: 1px solid var(--border);
-      background: #020617;
-      color: var(--text);
-      padding: 0 8px;
-      font-size: 12px;
+    #adminPanel.hidden { display: none; }
+    #adminPanel h2 { font-size: 14px; color: #fbbf24; display: flex; justify-content: space-between; align-items: center; }
+    label { font-size: 11px; color: #cbd5e1; font-weight: 700; display: block; margin-bottom: 2px; }
+    input, select {
+      width: 100%; height: 30px; border-radius: 6px; border: 1px solid #475569;
+      background: #020617; color: #fff; padding: 0 8px; font-size: 12px; outline: none;
     }
     .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
     .btn {
-      height: 32px;
-      border: 0;
-      border-radius: 7px;
-      font-weight: 800;
-      font-size: 11.5px;
-      cursor: pointer;
-      padding: 0 8px;
+      height: 31px; border: 0; border-radius: 7px; font-weight: 800; font-size: 11.5px;
+      cursor: pointer; padding: 0 8px; transition: filter 0.12s;
     }
-    .gold { background: var(--accent); color: #0f172a; }
-    .green { background: var(--accent-2); color: #052e16; }
+    .btn:hover { filter: brightness(1.12); }
+    .gold { background: #f59e0b; color: #0f172a; }
+    .green { background: #10b981; color: #052e16; }
     .purple { background: #9333ea; color: #fff; }
+    .blue { background: #2563eb; color: #fff; }
     .dark { background: #334155; color: #f8fafc; }
-    #log {
-      background: #020617;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 8px;
-      font-size: 11px;
-      color: #6ee7b7;
-      min-height: 76px;
-      max-height: 160px;
-      overflow-y: auto;
-      white-space: pre-line;
+    .red { background: #dc2626; color: #fff; }
+
+    #petQuickGrid {
+      display: grid; grid-template-columns: repeat(4, 1fr); gap: 5px;
+      background: #020617; padding: 6px; border-radius: 8px; border: 1px solid #334155;
+    }
+    .pq-item {
+      display: flex; flex-direction: column; align-items: center; gap: 2px;
+      background: #0f172a; border: 1px solid #334155; border-radius: 6px;
+      padding: 4px 2px; cursor: pointer;
+    }
+    .pq-item:hover { border-color: #f59e0b; background: #1e293b; }
+    .pq-item img { width: 38px; height: 38px; border-radius: 6px; object-fit: cover; }
+    .pq-item span { font-size: 9px; color: #e2e8f0; max-width: 100%; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+
+    #statusBox {
+      background: #020617; border: 1px solid #334155; border-radius: 7px;
+      padding: 6px 8px; font-size: 11px; color: #6ee7b7; min-height: 36px; line-height: 1.35;
+    }
+
+    /* Controls hint */
+    #controlsHint {
+      position: fixed; bottom: 12px; left: 50%; transform: translateX(-50%);
+      background: rgba(15, 23, 42, 0.85); border: 1px solid #475569;
+      padding: 6px 14px; border-radius: 999px; font-size: 12px; color: #e2e8f0;
+      z-index: 20; pointer-events: none; text-align: center;
     }
   </style>
 </head>
 <body>
-  <header>
+  <canvas id="gameCanvas"></canvas>
+
+  <button id="adminToggle" title="Open/Sluit Admin Paneel (F2)">👑 Admin (F2)</button>
+
+  <div id="hud">
+    <div class="pill">🌐 <strong id="serverHud">Server-NL-1</strong></div>
+    <div class="pill">🌍 Wereld <strong id="worldHud">1</strong></div>
+    <div class="pill">🐾 Pets: <strong id="petCountHud">0</strong> / <strong>999</strong></div>
+    <div class="pill">⚡ Munten/s: <strong id="incomeHud">0</strong></div>
+    <div class="pill">🪙 Munten: <strong id="coinsHud">0</strong></div>
+  </div>
+
+  <div id="leaderboard">
+    <h3>🏆 Ranglijst (Munten/s)</h3>
+    <div id="lbList"></div>
+  </div>
+
+  <aside id="adminPanel">
+    <h2>
+      <span>👑 Admin 3D — Wereld 1</span>
+      <button class="btn dark" id="closeAdmin" style="height:22px;padding:0 7px;">—</button>
+    </h2>
+
     <div>
-      <strong>🌍 Wereld 1 — Vliegende Pets &amp; Admin</strong>
+      <label for="serverInput">Doel-server (elke server)</label>
+      <input id="serverInput" type="text" value="Server-NL-1" />
     </div>
-    <div class="stats">
-      <div class="pill">Server: <strong id="serverHud">Server-NL-1</strong></div>
-      <div class="pill">Wereld: <strong id="worldHud">1</strong></div>
-      <div class="pill">Vliegende pets: <strong id="petCountHud">0</strong> / <strong id="petCapHud">999</strong></div>
-      <div class="pill">Munten/s: <strong id="incomeHud">0</strong></div>
-      <div class="pill">Munten: <strong id="coinsHud">0</strong></div>
+
+    <div>
+      <label for="petSelect">Kies dier (Wereld 1)</label>
+      <select id="petSelect"></select>
     </div>
-  </header>
 
-  <main>
-    <section class="arena-wrap">
-      <canvas id="worldCanvas" width="840" height="440"></canvas>
-      <div class="pet-grid" id="petCatalog"></div>
-    </section>
-
-    <aside class="admin-box">
-      <h2>👑 Admin Paneel (Wereld 1)</h2>
-
+    <div class="row2">
       <div>
-        <label for="serverInput">Doel-server (elke server ondersteund)</label>
-        <input id="serverInput" type="text" value="Server-NL-1" />
+        <label for="mutSelect">Mutatie</label>
+        <select id="mutSelect"></select>
       </div>
-
       <div>
-        <label for="petSelect">Kies icoon-pet voor Wereld 1</label>
-        <select id="petSelect"></select>
+        <label for="flySpeedInput">Snelheid</label>
+        <input id="flySpeedInput" type="number" min="2" max="80" value="20" />
       </div>
+    </div>
 
-      <div class="row2">
-        <div>
-          <label for="mutSelect">Mutatie</label>
-          <select id="mutSelect"></select>
-        </div>
-        <div>
-          <label for="flySpeedInput">Vliegsnelheid</label>
-          <input id="flySpeedInput" type="number" min="2" max="60" value="18" />
-        </div>
-      </div>
+    <button class="btn gold" id="btnAddPet">✈️ Voeg 3D Pet Toe aan Server</button>
+    <button class="btn purple" id="btnAddAll">🌍 Alle 11 Pets in Wereld 1</button>
+    <button class="btn green" id="btnBoost999">🚀 999sx/s Boost (Plek #1!)</button>
 
-      <button class="btn gold" id="btnAddFlyingPet">✈️ Voeg Vliegende Pet Toe aan Server</button>
-      <button class="btn purple" id="btnAddAllWorld1">🌍 Voeg Alle 7 Pets Toe aan Wereld 1</button>
-      <div class="row2">
-        <button class="btn green" id="btnToggleFly">🪶 Vliegen: AAN</button>
-        <button class="btn dark" id="btnClearPets">🗑️ Wis Vliegers</button>
-      </div>
+    <div class="row2">
+      <button class="btn blue" id="btnPlayerFly">🪽 Speler Vliegen: AAN</button>
+      <button class="btn blue" id="btnPetsFly">🦅 Pets Vliegen: AAN</button>
+    </div>
 
-      <div id="log">Klaar voor Wereld 1.</div>
-    </aside>
-  </main>
+    <div class="row2">
+      <button class="btn dark" id="btnSpawnEgg">🥚 Spawn 3D Ei</button>
+      <button class="btn red" id="btnClearPets">🗑️ Wis Pets</button>
+    </div>
 
-  <script type="module" src="./game.js"></script>
+    <label>Klik icoon om direct te spawnen:</label>
+    <div id="petQuickGrid"></div>
+
+    <div id="statusBox">✅ 3D Wereld 1 geladen!</div>
+  </aside>
+
+  <div id="controlsHint">
+    <b>WASD / Pijltjes:</b> Lopen/Vliegen &nbsp;|&nbsp; <b>Spatie:</b> Spring / Omhoog &nbsp;|&nbsp; <b>Shift:</b> Omlaag &nbsp;|&nbsp; <b>Muis slepen:</b> Kijken &nbsp;|&nbsp; <b>E:</b> Ei stelen
+  </div>
+
+  <!-- Three.js r128 global build (werkt ook zonder module-server!) -->
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+  <script src="./game.js"></script>
 </body>
 </html>
