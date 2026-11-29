@@ -1,673 +1,231 @@
-<!DOCTYPE html>
-<html lang="nl-NL">
+<!doctype html>
+<html lang="nl">
 <head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=0">
-  <title>3x3 Eggs 3D — Admin &amp; Custom Server</title>
-  <script src="https://accounts.google.com/gsi/client" async defer></script>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>3x3 Steal Egg — Wereld 1 Vliegende Pets & Admin</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; border: 0; }
-    html, body {
-      width: 100%;
-      height: 100%;
-      overflow: hidden;
-      background: #0f172a;
-      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
-      color: #f8fafc;
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --card-2: #1e293b;
+      --border: #334155;
+      --accent: #f59e0b;
+      --accent-2: #10b981;
+      --text: #f8fafc;
+      --muted: #94a3b8;
     }
-
-    #gameFrame {
-      width: 100%;
-      height: 100%;
-      display: block;
-      border: 0;
-      position: relative;
-      z-index: 1;
+    * { box-sizing: border-box; font-family: system-ui, -apple-system, Segoe UI, sans-serif; }
+    body {
+      margin: 0;
+      background: radial-gradient(circle at top, #172554, var(--bg) 55%);
+      color: var(--text);
+      min-height: 100vh;
     }
-
-    #nav-toggle {
-      position: fixed;
-      left: 0;
-      top: 18px;
-      z-index: 1002;
-      background: rgba(37, 99, 235, 0.94);
-      color: #fff;
-      width: 46px;
-      height: 44px;
-      border-top-right-radius: 10px;
-      border-bottom-right-radius: 10px;
-      cursor: pointer;
+    header {
       display: flex;
+      flex-wrap: wrap;
       align-items: center;
-      justify-content: center;
-      font-size: 20px;
-      transition: left 0.25s ease, background 0.2s;
-      box-shadow: 2px 2px 10px rgba(0, 0, 0, 0.4);
+      justify-content: space-between;
+      gap: 12px;
+      padding: 14px 18px;
+      background: rgba(15, 23, 42, 0.9);
+      border-bottom: 1px solid var(--border);
     }
-    #nav-toggle:hover { background: #1d4ed8; }
-    #nav-toggle.active { left: 360px; background: #ef4444; }
-
-    #mnu {
-      position: fixed;
-      top: 0;
-      left: -360px;
-      width: 360px;
-      height: 100%;
-      background: #1e293b;
-      z-index: 1001;
-      padding: 18px;
-      overflow-y: auto;
-      transition: left 0.25s ease;
-      box-shadow: 4px 0 24px rgba(0, 0, 0, 0.55);
+    .stats {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      font-size: 13px;
     }
-    #mnu.open { left: 0; }
-    #mnu h2 { font-size: 1.2rem; color: #38bdf8; margin-bottom: 12px; }
-    #mnu h3 {
-      font-size: 0.75rem;
-      text-transform: uppercase;
-      letter-spacing: 0.06em;
-      color: #94a3b8;
-      margin: 16px 0 8px;
-    }
-
-    .card {
-      background: #0f172a;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 10px;
-    }
-    .admin-card {
-      background: linear-gradient(180deg, #1e1b4b 0%, #0f172a 100%);
-      border: 1px solid #f59e0b;
-      border-radius: 10px;
-      padding: 12px;
-      margin-bottom: 12px;
-    }
-
-    .tabs { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; margin-bottom: 10px; }
-    .tab-btn {
-      padding: 7px;
-      border-radius: 6px;
-      background: #1e293b;
-      color: #94a3b8;
-      font-weight: 600;
-      font-size: 0.8rem;
-      cursor: pointer;
-    }
-    .tab-btn.active { background: #2563eb; color: #fff; }
-
-    .user-row { display: flex; align-items: center; gap: 10px; }
-    .user-avatar {
-      width: 40px;
-      height: 40px;
-      border-radius: 50%;
-      object-fit: cover;
-      border: 2px solid #38bdf8;
-    }
-    .user-name { font-weight: 700; font-size: 0.9rem; display: flex; align-items: center; gap: 6px; flex-wrap: wrap; }
-    .user-email { font-size: 0.74rem; color: #94a3b8; }
-
-    .role-badge {
-      padding: 2px 7px;
+    .pill {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      padding: 6px 10px;
       border-radius: 999px;
-      font-size: 0.66rem;
       font-weight: 700;
-      text-transform: uppercase;
     }
-    .role-admin { background: #f59e0b; color: #0f172a; }
-    .role-vip { background: #a855f7; color: #fff; }
-    .role-mod { background: #10b981; color: #0f172a; }
-    .role-player { background: #334155; color: #e2e8f0; }
-
-    .pill-info {
-      margin-top: 8px;
-      padding: 7px 9px;
-      border-radius: 8px;
-      font-size: 0.76rem;
-      background: #1e293b;
-      color: #bae6fd;
-      line-height: 1.35;
+    .pill strong { color: #fbbf24; }
+    main {
+      display: grid;
+      grid-template-columns: 1fr 340px;
+      gap: 14px;
+      padding: 14px 18px;
+      max-width: 1320px;
+      margin: 0 auto;
     }
-    .pill-info.gold { background: rgba(245, 158, 11, 0.16); border: 1px solid #f59e0b; color: #fde68a; }
-
-    .field { margin-bottom: 9px; text-align: left; }
-    .field label { display: block; font-size: 0.76rem; color: #cbd5e1; margin-bottom: 4px; }
-    .field input, .field select {
+    @media (max-width: 900px) {
+      main { grid-template-columns: 1fr; }
+    }
+    .arena-wrap {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 12px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+    canvas#worldCanvas {
       width: 100%;
-      padding: 8px 10px;
-      border-radius: 6px;
+      height: 440px;
+      border-radius: 10px;
+      background: linear-gradient(180deg, #0f172a 0%, #134e4a 65%, #14532d 100%);
       border: 1px solid #334155;
-      background: #0f172a;
-      color: #fff;
-      font-size: 0.84rem;
-      font-family: inherit;
+      display: block;
     }
-
-    .btn {
+    .pet-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+      gap: 8px;
+    }
+    .pet-card {
+      background: var(--card-2);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 8px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      text-align: center;
+      gap: 5px;
+    }
+    .pet-card img {
+      width: 54px;
+      height: 54px;
+      object-fit: cover;
+      border-radius: 10px;
+      border: 2px solid var(--accent);
+      background: #020617;
+    }
+    .pet-card .name { font-size: 12px; font-weight: 800; }
+    .pet-card .meta { font-size: 10.5px; color: var(--muted); }
+    .pet-card button {
       width: 100%;
-      padding: 9px 12px;
+      padding: 5px 8px;
+      border: 0;
       border-radius: 6px;
-      font-weight: 700;
-      font-size: 0.84rem;
+      background: var(--accent);
+      color: #0f172a;
+      font-weight: 800;
+      font-size: 11px;
       cursor: pointer;
-      margin-top: 6px;
     }
-    .btn-primary { background: #2563eb; color: #fff; }
-    .btn-primary:hover { background: #1d4ed8; }
-    .btn-success { background: #10b981; color: #0f172a; }
-    .btn-gold { background: #f59e0b; color: #0f172a; }
-    .btn-gold:hover { background: #d97706; }
-    .btn-danger { background: #dc2626; color: #fff; }
-    .btn-secondary { background: #334155; color: #fff; }
-
-    .feedback { margin-top: 8px; font-size: 0.78rem; min-height: 16px; color: #6ee7b7; word-break: break-word; }
-    .feedback.err { color: #fca5a5; }
-
-    #darkScreen {
-      display: none;
-      position: fixed;
-      inset: 0;
-      background: rgba(0, 0, 0, 0.45);
-      z-index: 1000;
-    }
-    #darkScreen.visible { display: block; }
-
-    #toastContainer {
-      position: fixed;
-      top: 16px;
-      right: 16px;
-      z-index: 2000;
+    .admin-box {
+      background: var(--card);
+      border: 2px solid var(--accent);
+      border-radius: 14px;
+      padding: 12px;
       display: flex;
       flex-direction: column;
       gap: 8px;
-      max-width: 340px;
-      pointer-events: none;
+      height: fit-content;
     }
-    .toast {
-      background: rgba(15, 23, 42, 0.96);
-      border: 1px solid #f59e0b;
-      color: #fff;
-      padding: 12px 14px;
-      border-radius: 10px;
-      font-size: 0.84rem;
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.5);
+    .admin-box h2 {
+      margin: 0;
+      font-size: 15px;
+      color: #fbbf24;
     }
-    .toast strong { color: #fbbf24; }
+    label {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 700;
+      display: block;
+      margin-bottom: 3px;
+    }
+    select, input {
+      width: 100%;
+      height: 32px;
+      border-radius: 7px;
+      border: 1px solid var(--border);
+      background: #020617;
+      color: var(--text);
+      padding: 0 8px;
+      font-size: 12px;
+    }
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 6px; }
+    .btn {
+      height: 32px;
+      border: 0;
+      border-radius: 7px;
+      font-weight: 800;
+      font-size: 11.5px;
+      cursor: pointer;
+      padding: 0 8px;
+    }
+    .gold { background: var(--accent); color: #0f172a; }
+    .green { background: var(--accent-2); color: #052e16; }
+    .purple { background: #9333ea; color: #fff; }
+    .dark { background: #334155; color: #f8fafc; }
+    #log {
+      background: #020617;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 8px;
+      font-size: 11px;
+      color: #6ee7b7;
+      min-height: 76px;
+      max-height: 160px;
+      overflow-y: auto;
+      white-space: pre-line;
+    }
   </style>
 </head>
 <body>
-
-  <button id="nav-toggle" aria-label="Menu">☰</button>
-  <div id="darkScreen"></div>
-  <div id="toastContainer"></div>
-
-  <!-- ECHTE 3D GAME: login=0 (geen Timestables login-knop) + vast Winter-thema -->
-  <iframe
-    id="gameFrame"
-    allow="fullscreen; autoplay"
-    allowfullscreen="true"
-    src="about:blank">
-  </iframe>
-
-  <nav id="mnu">
-    <h2>🥚 3x3 Eggs 3D</h2>
-
-    <h3>Account</h3>
-    <div class="card">
-      <div id="loggedOutBox">
-        <div class="tabs">
-          <button type="button" class="tab-btn active" id="tabLogin">Inloggen</button>
-          <button type="button" class="tab-btn" id="tabRegister">Account maken</button>
-        </div>
-        <form id="authForm">
-          <div class="field" id="nameField" style="display:none;">
-            <label for="authName">Spelersnaam</label>
-            <input type="text" id="authName" placeholder="Bijv. MrFish">
-          </div>
-          <div class="field">
-            <label for="authEmail">E-mailadres</label>
-            <input type="email" id="authEmail" placeholder="mr.fish.ytube@gmail.com of naam@ll.flevion.nl" required>
-          </div>
-          <div class="field">
-            <label for="authPassword">Wachtwoord</label>
-            <input type="password" id="authPassword" placeholder="Min. 4 tekens" required>
-          </div>
-          <button type="submit" class="btn btn-primary" id="authSubmitBtn">Inloggen</button>
-        </form>
-
-        <div id="verifyBox" style="display:none; margin-top:8px;">
-          <div class="field">
-            <label for="verifyCodeInput">Verificatiecode</label>
-            <input type="text" id="verifyCodeInput" placeholder="6-cijferige code">
-          </div>
-          <button type="button" class="btn btn-success" id="verifySubmitBtn">Verifieer account</button>
-        </div>
-
-        <div id="authFeedback" class="feedback"></div>
-        <div style="text-align:center; font-size:0.74rem; color:#64748b; margin:8px 0 4px;">— of met Google —</div>
-        <div id="googleBtnContainer" style="display:flex; justify-content:center;"></div>
-      </div>
-
-      <div id="loggedInBox" style="display:none;">
-        <div class="user-row">
-          <img id="userAvatar" class="user-avatar" src="" alt="">
-          <div>
-            <div class="user-name">
-              <span id="userName"></span>
-              <span id="userRoleBadge" class="role-badge role-player">SPELER</span>
-            </div>
-            <div id="userEmail" class="user-email"></div>
-          </div>
-        </div>
-        <div id="accountStatusPill" class="pill-info">🟢 Ingelogd</div>
-        <button type="button" class="btn btn-danger" id="logoutBtn" style="margin-top:10px;">Uitloggen</button>
-      </div>
+  <header>
+    <div>
+      <strong>🌍 Wereld 1 — Vliegende Pets &amp; Admin</strong>
     </div>
-
-    <!-- ADMIN PANEL (Alleen voor mr.fish.ytube@gmail.com & spelers met Admin-rang) -->
-    <div id="adminSection" style="display:none;">
-      <h3 style="color:#fbbf24;">👑 3D Admin Panel</h3>
-      <div class="admin-card">
-        <div class="pill-info gold" style="margin-top:0; margin-bottom:10px;">
-          <strong>✅ In-Game 3D Admin Knoppen staan AAN!</strong><br>
-          Gebruik de knoppen direct in de 3D-game voor <em>Munten</em>, <em>Snelheid</em>, <em>Dieren spawnen</em>, <em>Album ontgrendelen</em>, <em>Storm</em> en <em>Events</em>.
-        </div>
-
-        <div class="field">
-          <label for="adminTarget">Speler kiezen (rang wijzigen)</label>
-          <select id="adminTarget">
-            <option value="SELF">👑 Mezelf</option>
-          </select>
-        </div>
-
-        <div class="field">
-          <label for="giveRole">🏷️ Rang toekennen</label>
-          <select id="giveRole">
-            <option value="">-- Kies rang --</option>
-            <option value="player">Speler</option>
-            <option value="vip">VIP</option>
-            <option value="mod">Mod</option>
-            <option value="admin">Admin (+3D Tools!)</option>
-          </select>
-        </div>
-
-        <button type="button" class="btn btn-gold" id="adminGiveBtn">🏷️ Rang opslaan</button>
-        <button type="button" class="btn btn-secondary" id="adminRefreshBtn">🔄 Spelerslijst vernieuwen</button>
-
-        <hr style="border-top:1px solid #334155; margin:12px 0;">
-
-        <div class="field">
-          <label for="adminAnnounceText">📢 Server-melding voor alle spelers</label>
-          <input type="text" id="adminAnnounceText" placeholder="Bericht voor alle spelers...">
-        </div>
-        <button type="button" class="btn btn-primary" id="adminAnnounceBtn">📢 Verstuur melding</button>
-
-        <div id="adminFeedback" class="feedback"></div>
-      </div>
+    <div class="stats">
+      <div class="pill">Server: <strong id="serverHud">Server-NL-1</strong></div>
+      <div class="pill">Wereld: <strong id="worldHud">1</strong></div>
+      <div class="pill">Vliegende pets: <strong id="petCountHud">0</strong> / <strong id="petCapHud">999</strong></div>
+      <div class="pill">Munten/s: <strong id="incomeHud">0</strong></div>
+      <div class="pill">Munten: <strong id="coinsHud">0</strong></div>
     </div>
+  </header>
 
-    <h3>Spelinstellingen</h3>
-    <div class="card">
-      <div class="field">
-        <label for="tablesInput">Tafels (bijv. 10 of 1,2,5,10)</label>
-        <input type="text" id="tablesInput" value="10">
+  <main>
+    <section class="arena-wrap">
+      <canvas id="worldCanvas" width="840" height="440"></canvas>
+      <div class="pet-grid" id="petCatalog"></div>
+    </section>
+
+    <aside class="admin-box">
+      <h2>👑 Admin Paneel (Wereld 1)</h2>
+
+      <div>
+        <label for="serverInput">Doel-server (elke server ondersteund)</label>
+        <input id="serverInput" type="text" value="Server-NL-1" />
       </div>
-      <button type="button" class="btn btn-primary" id="applyBtn">3D Game Herladen</button>
-      <button type="button" class="btn btn-secondary" id="fsBtn">⛶ Volledig scherm</button>
-    </div>
-  </nav>
 
-  <script>
-    (function () {
-      const CONFIG = {
-        GOOGLE_CLIENT_ID: '733831869974-7bk289e7hdhu8uf6sjvcgl3db4h0o3gg.apps.googleusercontent.com',
-        ADMIN_EMAIL: 'mr.fish.ytube@gmail.com',
-        LOCKED_THEME: 'winter'
-      };
-      const BASE_GAME_URL = 'https://www.timestables.com/gf/3x3-steal-egg/20261127-1019/index.html';
-      const API_BASE = (window.location.protocol === 'http:' || window.location.protocol === 'https:')
-        ? window.location.origin
-        : 'http://localhost:3000';
-      const WS_BASE = API_BASE.replace(/^https:/, 'wss:').replace(/^http:/, 'ws:');
+      <div>
+        <label for="petSelect">Kies icoon-pet voor Wereld 1</label>
+        <select id="petSelect"></select>
+      </div>
 
-      const navToggle = document.getElementById('nav-toggle');
-      const mnu = document.getElementById('mnu');
-      const darkScreen = document.getElementById('darkScreen');
-      const gameFrame = document.getElementById('gameFrame');
-      const tablesInput = document.getElementById('tablesInput');
-      const toastContainer = document.getElementById('toastContainer');
-      const authFeedback = document.getElementById('authFeedback');
-      const adminFeedback = document.getElementById('adminFeedback');
-      const adminTarget = document.getElementById('adminTarget');
-      const accountStatusPill = document.getElementById('accountStatusPill');
+      <div class="row2">
+        <div>
+          <label for="mutSelect">Mutatie</label>
+          <select id="mutSelect"></select>
+        </div>
+        <div>
+          <label for="flySpeedInput">Vliegsnelheid</label>
+          <input id="flySpeedInput" type="number" min="2" max="60" value="18" />
+        </div>
+      </div>
 
-      let currentUser = null;
-      let authMode = 'login';
-      let pendingVerifyEmail = '';
-      let eventWs = null;
-      let lastLoadedAdminState = null;
+      <button class="btn gold" id="btnAddFlyingPet">✈️ Voeg Vliegende Pet Toe aan Server</button>
+      <button class="btn purple" id="btnAddAllWorld1">🌍 Voeg Alle 7 Pets Toe aan Wereld 1</button>
+      <div class="row2">
+        <button class="btn green" id="btnToggleFly">🪶 Vliegen: AAN</button>
+        <button class="btn dark" id="btnClearPets">🗑️ Wis Vliegers</button>
+      </div>
 
-      function getToken() { return localStorage.getItem('eggs_v10_token') || ''; }
-      function setToken(t) {
-        if (t) localStorage.setItem('eggs_v10_token', t);
-        else localStorage.removeItem('eggs_v10_token');
-      }
-      function isAdmin(u) {
-        return Boolean(u && ((u.email || '').toLowerCase() === CONFIG.ADMIN_EMAIL.toLowerCase() || u.role === 'admin'));
-      }
-      function setFb(el, txt, err) {
-        el.textContent = txt;
-        el.className = err ? 'feedback err' : 'feedback';
-      }
-      function escapeHtml(str) {
-        return String(str || '').replace(/[&<>"']/g, (m) => ({
-          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
-        }[m]));
-      }
-      function showToast(title, body) {
-        const el = document.createElement('div');
-        el.className = 'toast';
-        el.innerHTML = '<strong>' + escapeHtml(title) + '</strong><br>' + escapeHtml(body);
-        toastContainer.appendChild(el);
-        setTimeout(() => el.remove(), 5500);
-      }
+      <div id="log">Klaar voor Wereld 1.</div>
+    </aside>
+  </main>
 
-      function toggleMenu(forceOpenOrClose) {
-        const open = typeof forceOpenOrClose === 'boolean' ? forceOpenOrClose : !mnu.classList.contains('open');
-        mnu.classList.toggle('open', open);
-        navToggle.classList.toggle('active', open);
-        darkScreen.classList.toggle('visible', open);
-        navToggle.textContent = open ? '✕' : '☰';
-        if (open && isAdmin(currentUser)) loadAdminState();
-      }
-      navToggle.addEventListener('click', () => toggleMenu());
-      darkScreen.addEventListener('click', () => toggleMenu(false));
-      document.getElementById('fsBtn').addEventListener('click', () => {
-        if (!document.fullscreenElement) document.documentElement.requestFullscreen().catch(() => {});
-        else document.exitFullscreen().catch(() => {});
-        toggleMenu(false);
-      });
-
-      // ============================================================
-      // 3D GAME LADEN:
-      // - login=0 -> verbergt de Timestables "Log in en sla voortgang op" knop ALTIJD
-      // - theme=winter -> vast vergrendeld thema (niet te wijzigen door spelers)
-      // - testtools=1 -> alleen actief voor Admins
-      // ============================================================
-      tablesInput.value = localStorage.getItem('eggs_v10_tables') || '10';
-
-      function load3DGame() {
-        const tables = tablesInput.value.trim() || '10';
-        localStorage.setItem('eggs_v10_tables', tables);
-
-        const adminMode = isAdmin(currentUser);
-        lastLoadedAdminState = adminMode;
-
-        let url = BASE_GAME_URL +
-          '?timestables=' + encodeURIComponent(tables) +
-          '&lang=nl&swap=1&ads=0&login=0' +
-          '&theme=' + encodeURIComponent(CONFIG.LOCKED_THEME);
-
-        if (adminMode) url += '&testtools=1';
-        url += '&v=' + Date.now();
-
-        gameFrame.src = url;
-      }
-
-      document.getElementById('applyBtn').addEventListener('click', () => {
-        load3DGame();
-        toggleMenu(false);
-      });
-
-      // ============================================================
-      // AUTH
-      // ============================================================
-      document.getElementById('tabLogin').addEventListener('click', () => {
-        authMode = 'login';
-        document.getElementById('tabLogin').classList.add('active');
-        document.getElementById('tabRegister').classList.remove('active');
-        document.getElementById('nameField').style.display = 'none';
-        document.getElementById('authSubmitBtn').textContent = 'Inloggen';
-        setFb(authFeedback, '', false);
-      });
-      document.getElementById('tabRegister').addEventListener('click', () => {
-        authMode = 'register';
-        document.getElementById('tabRegister').classList.add('active');
-        document.getElementById('tabLogin').classList.remove('active');
-        document.getElementById('nameField').style.display = 'block';
-        document.getElementById('authSubmitBtn').textContent = 'Account aanmaken';
-        setFb(authFeedback, '', false);
-      });
-
-      function renderUser(u, triggerReloadIfRoleChanged = false) {
-        currentUser = u;
-        if (!u) {
-          document.getElementById('loggedOutBox').style.display = 'block';
-          document.getElementById('loggedInBox').style.display = 'none';
-          document.getElementById('adminSection').style.display = 'none';
-          if (lastLoadedAdminState === true) load3DGame();
-          return;
-        }
-
-        document.getElementById('loggedOutBox').style.display = 'none';
-        document.getElementById('loggedInBox').style.display = 'block';
-        document.getElementById('userName').textContent = u.name || 'Speler';
-        document.getElementById('userEmail').textContent = u.email || '';
-        const letter = (u.name || 'S').charAt(0).toUpperCase();
-        document.getElementById('userAvatar').src = u.picture || ('data:image/svg+xml;utf8,<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40"><rect width="40" height="40" fill="%232563eb"/><text x="50%" y="55%" dominant-baseline="middle" text-anchor="middle" fill="white" font-size="18" font-family="sans-serif">' + encodeURIComponent(letter) + '</text></svg>');
-        const role = isAdmin(u) ? 'admin' : (u.role || 'player');
-        const badge = document.getElementById('userRoleBadge');
-        badge.textContent = role.toUpperCase();
-        badge.className = 'role-badge role-' + role;
-
-        const nowAdmin = isAdmin(u);
-        accountStatusPill.textContent = nowAdmin
-          ? '👑 3D Admin Tools actief in het spel'
-          : '🟢 Ingelogd op de server';
-        accountStatusPill.className = nowAdmin ? 'pill-info gold' : 'pill-info';
-
-        document.getElementById('adminSection').style.display = nowAdmin ? 'block' : 'none';
-        if (nowAdmin) loadAdminState();
-
-        if (triggerReloadIfRoleChanged && lastLoadedAdminState !== nowAdmin) {
-          load3DGame();
-        }
-      }
-
-      document.getElementById('authForm').addEventListener('submit', async (e) => {
-        e.preventDefault();
-        const email = document.getElementById('authEmail').value.trim();
-        const password = document.getElementById('authPassword').value;
-        const name = document.getElementById('authName').value.trim();
-        const ep = authMode === 'register' ? '/api/auth/register' : '/api/auth/login';
-        try {
-          const res = await fetch(API_BASE + ep, {
-            method: 'POST',
-            headers: { 'Content-Type': 'application/json' },
-            body: JSON.stringify({ email, password, name })
-          });
-          const data = await res.json();
-          if (!res.ok || !data.ok) {
-            if (data.needsVerification) {
-              pendingVerifyEmail = email;
-              document.getElementById('verifyBox').style.display = 'block';
-            }
-            return setFb(authFeedback, data.message || data.error || 'Mislukt', true);
-          }
-          if (data.needsVerification) {
-            pendingVerifyEmail = email;
-            document.getElementById('verifyBox').style.display = 'block';
-            return setFb(authFeedback, data.message, false);
-          }
-          setToken(data.token);
-          renderUser(data.user, true);
-          showToast('✅ Ingelogd', 'Welkom ' + data.user.name + (isAdmin(data.user) ? ' (3D Admin Tools actief!)' : ''));
-        } catch (err) {
-          setFb(authFeedback, 'Server niet bereikbaar.', true);
-        }
-      });
-
-      document.getElementById('verifySubmitBtn').addEventListener('click', async () => {
-        const code = document.getElementById('verifyCodeInput').value.trim();
-        const res = await fetch(API_BASE + '/api/auth/verify', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json' },
-          body: JSON.stringify({ email: pendingVerifyEmail, code })
-        });
-        const data = await res.json();
-        if (!res.ok || !data.ok) return setFb(authFeedback, data.error || 'Code fout', true);
-        document.getElementById('verifyBox').style.display = 'none';
-        setToken(data.token);
-        renderUser(data.user, true);
-      });
-
-      document.getElementById('logoutBtn').addEventListener('click', () => {
-        setToken('');
-        renderUser(null, true);
-      });
-
-      function initGoogle() {
-        if (window.google && window.google.accounts && window.google.accounts.id) {
-          window.google.accounts.id.initialize({
-            client_id: CONFIG.GOOGLE_CLIENT_ID,
-            callback: async (resp) => {
-              if (!resp || !resp.credential) return;
-              const res = await fetch(API_BASE + '/api/auth/google', {
-                method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
-                body: JSON.stringify({ credential: resp.credential })
-              });
-              const data = await res.json();
-              if (res.ok && data.ok) {
-                setToken(data.token);
-                renderUser(data.user, true);
-                showToast('✅ Ingelogd met Google', 'Welkom ' + data.user.name);
-              } else {
-                setFb(authFeedback, data.error || 'Google login mislukt', true);
-              }
-            }
-          });
-          window.google.accounts.id.renderButton(document.getElementById('googleBtnContainer'), {
-            theme: 'filled_blue', size: 'medium', shape: 'pill', width: 240, locale: 'nl'
-          });
-        } else {
-          setTimeout(initGoogle, 400);
-        }
-      }
-
-      // ============================================================
-      // ADMIN PANEL ACTIES
-      // ============================================================
-      async function loadAdminState() {
-        const token = getToken();
-        if (!token) return;
-        try {
-          const res = await fetch(API_BASE + '/api/admin/state', {
-            headers: { Authorization: 'Bearer ' + token }
-          });
-          const data = await res.json();
-          if (!res.ok || !data.ok) return;
-
-          const users = data.users || [];
-          const prev = adminTarget.value;
-          adminTarget.innerHTML = '';
-
-          const optSelf = document.createElement('option');
-          optSelf.value = 'SELF';
-          optSelf.textContent = '👑 Mezelf (' + (currentUser ? currentUser.email : '') + ')';
-          adminTarget.appendChild(optSelf);
-
-          users.forEach((u) => {
-            if (currentUser && u.id === currentUser.id) return;
-            const opt = document.createElement('option');
-            opt.value = u.id;
-            opt.textContent = `${u.name} [${(u.role || 'player').toUpperCase()}] (${u.email})`;
-            adminTarget.appendChild(opt);
-          });
-
-          if (Array.from(adminTarget.options).some(o => o.value === prev)) {
-            adminTarget.value = prev;
-          }
-        } catch (e) {}
-      }
-
-      document.getElementById('adminRefreshBtn').addEventListener('click', async () => {
-        await loadAdminState();
-        setFb(adminFeedback, '✅ Spelerslijst bijgewerkt!', false);
-      });
-
-      document.getElementById('adminGiveBtn').addEventListener('click', async () => {
-        const token = getToken();
-        if (!token) return setFb(adminFeedback, '❌ Log eerst in.', true);
-        const targetId = adminTarget.value || 'SELF';
-        const role = document.getElementById('giveRole').value;
-        if (!role) return setFb(adminFeedback, '⚠️ Kies eerst een rang.', true);
-
-        const res = await fetch(API_BASE + '/api/admin/give', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },
-          body: JSON.stringify({ targetId, role })
-        });
-        const data = await res.json();
-        if (res.ok && data.ok) {
-          setFb(adminFeedback, '✅ Rang opgeslagen: ' + role.toUpperCase(), false);
-          document.getElementById('giveRole').value = '';
-          await loadAdminState();
-        } else {
-          setFb(adminFeedback, '❌ ' + (data.error || 'Mislukt'), true);
-        }
-      });
-
-      document.getElementById('adminAnnounceBtn').addEventListener('click', async () => {
-        const text = document.getElementById('adminAnnounceText').value.trim();
-        if (!text) return;
-        const res = await fetch(API_BASE + '/api/admin/announce', {
-          method: 'POST',
-          headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + getToken() },
-          body: JSON.stringify({ text })
-        });
-        if (res.ok) {
-          document.getElementById('adminAnnounceText').value = '';
-          setFb(adminFeedback, '✅ Melding verstuurd!', false);
-        }
-      });
-
-      function connectEvents() {
-        try {
-          if (eventWs) eventWs.close();
-          eventWs = new WebSocket(WS_BASE + '/site-events');
-          eventWs.onmessage = async (ev) => {
-            let msg = null;
-            try { msg = JSON.parse(ev.data); } catch (e) { return; }
-            if (msg.type === 'announcement') {
-              showToast('📢 Admin Bericht', msg.text);
-            } else if (msg.type === 'admin_update') {
-              if (currentUser && (msg.targetId === 'ALL' || msg.targetId === currentUser.id)) {
-                showToast('👑 Rang bijgewerkt!', msg.summary);
-                const r = await fetch(API_BASE + '/api/me', { headers: { Authorization: 'Bearer ' + getToken() } });
-                const d = await r.json();
-                if (r.ok && d.ok) renderUser(d.user, true);
-              }
-            }
-          };
-        } catch (e) {}
-      }
-
-      (async function init() {
-        initGoogle();
-        connectEvents();
-        const token = getToken();
-        if (token) {
-          try {
-            const res = await fetch(API_BASE + '/api/me', { headers: { Authorization: 'Bearer ' + token } });
-            const data = await res.json();
-            if (res.ok && data.ok) renderUser(data.user, false);
-          } catch (e) {}
-        }
-        load3DGame();
-      })();
-    })();
-  </script>
+  <script type="module" src="./game.js"></script>
 </body>
 </html>
